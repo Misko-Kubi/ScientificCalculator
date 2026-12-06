@@ -53,8 +53,5 @@ ion-content { --background: var(--app-bg); }
 ion-toolbar { --border-color: transparent; }
 ion-tab-bar { border-top: 1px solid var(--app-border); padding-top: 5px; padding-bottom: max(5px, env(safe-area-inset-bottom)); }
 ion-tab-button { font-size: .7rem; }
-/* Oprava hit-testing problému: outlet nesmí zakrýt obsah stránky při fyzickém klikání. */
-/* Samotné stránky uvnitř outletu zůstávají interaktivní díky následujícímu pravidlu. */
-ion-router-outlet { pointer-events: none; }
-ion-router-outlet > .ion-page { pointer-events: auto; }
+/* IonRouterOutlet ponecháváme s výchozím chováním Ionicu, aby správně přepínal stránky. */
 * { -webkit-tap-highlight-color: transparent; }

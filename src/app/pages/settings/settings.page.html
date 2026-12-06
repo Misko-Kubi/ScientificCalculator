@@ -1,24 +1,151 @@
 <!-- Záhlaví obrazovky nastavení. -->
-<ion-header class="ion-no-border"><ion-toolbar><ion-title>Nastavení</ion-title></ion-toolbar></ion-header>
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Nastavení</ion-title>
+  </ion-toolbar>
+</ion-header>
+
 <ion-content>
   <!-- Jednotlivé položky mění nastavení sdílené napříč aplikací. -->
   <ion-list inset="true" class="settings-list">
     <ion-item>
-      <ion-label><h2>Úhlová jednotka</h2><p>Jednotka pro goniometrické funkce</p></ion-label>
+      <ion-label>
+        <h2>Úhlová jednotka</h2>
+        <p>Jednotka pro goniometrické funkce</p>
+      </ion-label>
       <ion-segment [value]="settings.angleMode()" (ionChange)="changeAngle($event)">
         <ion-segment-button value="DEG"><ion-label>DEG</ion-label></ion-segment-button>
         <ion-segment-button value="RAD"><ion-label>RAD</ion-label></ion-segment-button>
       </ion-segment>
     </ion-item>
+
     <ion-item>
-      <ion-label><h2>Haptická odezva</h2><p>Jemná vibrace při stisku tlačítka</p></ion-label>
+      <ion-label>
+        <h2>Haptická odezva</h2>
+        <p>Jemná vibrace při stisku tlačítka</p>
+      </ion-label>
       <ion-toggle slot="end" [checked]="settings.hapticsEnabled()" (ionChange)="changeHaptics($event)" />
     </ion-item>
+
     <ion-item>
-      <ion-label><h2>Tmavý vzhled</h2><p>Vzhled uživatelského rozhraní</p></ion-label>
+      <ion-label>
+        <h2>Tmavý vzhled</h2>
+        <p>Vzhled uživatelského rozhraní</p>
+      </ion-label>
       <ion-toggle slot="end" [checked]="settings.darkTheme()" (ionChange)="changeTheme($event)" />
     </ion-item>
   </ion-list>
+
+  <!-- Správa identity: kalkulačka funguje nejprve anonymně bez registrace. -->
+  <section class="account-card">
+    <h2>Účet a cloudová historie</h2>
+
+    @if (!auth.ready()) {
+      <div class="account-loading" role="status">
+        <ion-spinner aria-hidden="true"></ion-spinner>
+        <span>Připravuji uživatelský účet…</span>
+      </div>
+    } @else if (auth.initializationError()) {
+      <p class="account-error" role="alert">{{ auth.initializationError() }}</p>
+    } @else if (auth.user(); as user) {
+      @if (user.isAnonymous) {
+        <div class="account-status">
+          <span class="status-dot"></span>
+          <strong>Anonymní režim</strong>
+        </div>
+        <p>
+          Kalkulačku můžeš používat bez registrace. Tvoje výpočty se ukládají do cloudové historie
+          tohoto anonymního účtu.
+        </p>
+        <p class="account-hint">
+          Vytvořením účtu se anonymní účet propojí s e-mailem a heslem. UID zůstane stejné,
+          takže nepřijdeš o dosavadní historii.
+        </p>
+
+        <form #authForm="ngForm" (ngSubmit)="submitAuth(authForm)">
+          <ion-input
+            label="E-mail"
+            labelPlacement="stacked"
+            type="email"
+            autocomplete="email"
+            name="email"
+            [(ngModel)]="email"
+            [disabled]="authBusy()"
+            required
+            email>
+          </ion-input>
+
+          <ion-input
+            label="Heslo"
+            labelPlacement="stacked"
+            type="password"
+            autocomplete="new-password"
+            name="password"
+            [(ngModel)]="password"
+            [disabled]="authBusy()"
+            required
+            minlength="6">
+          </ion-input>
+
+          @if (!registering) {
+            <p class="account-hint">
+              Přihlášení do existujícího účtu přepne historii na tento účet. Současná anonymní
+              historie se automaticky nepřipojí; pro její zachování použij vytvoření účtu.
+            </p>
+          }
+
+          @if (authError()) {
+            <p class="account-error" role="alert">{{ authError() }}</p>
+          }
+
+          <ion-button
+            type="submit"
+            expand="block"
+            [disabled]="authForm.invalid || authBusy()">
+            {{ registering ? 'Vytvořit účet a zachovat historii' : 'Přihlásit se' }}
+          </ion-button>
+
+          <ion-button
+            type="button"
+            expand="block"
+            fill="clear"
+            [disabled]="authBusy()"
+            (click)="toggleAuthMode()">
+            {{ registering ? 'Už mám účet – přihlásit se' : 'Chci vytvořit nový účet' }}
+          </ion-button>
+        </form>
+      } @else {
+        <div class="account-status signed-in">
+          <span class="status-dot"></span>
+          <strong>Přihlášený účet</strong>
+        </div>
+        <p class="account-email">{{ user.email || user.displayName || user.uid }}</p>
+        <p>Historie výpočtů je propojena s tímto účtem a bude dostupná i na jiném zařízení.</p>
+
+        @if (authError()) {
+          <p class="account-error" role="alert">{{ authError() }}</p>
+        }
+
+        <ion-button
+          type="button"
+          expand="block"
+          fill="outline"
+          color="medium"
+          [disabled]="authBusy()"
+          (click)="logout()">
+          Odhlásit se a pokračovat anonymně
+        </ion-button>
+      }
+    }
+
+    @if (authBusy()) {
+      <div class="account-loading" role="status">
+        <ion-spinner aria-hidden="true"></ion-spinner>
+        <span>Ukládám změnu účtu…</span>
+      </div>
+    }
+  </section>
+
   <!-- Krátké informace o aplikaci a použité technologické platformě. -->
   <section class="about-card">
     <h2>Vědecká kalkulačka</h2>

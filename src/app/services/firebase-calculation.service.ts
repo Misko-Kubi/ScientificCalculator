@@ -1,10 +1,9 @@
 // Injectable zpřístupní službu v celé Angular aplikaci.
-// inject umožňuje získat jiné služby bez konstruktoru.
-// signal uchovává reaktivní stav cloudové historie.
-import { Injectable, inject, signal } from '@angular/core';
+// computed vytváří odvozený stav, effect reaguje na změnu UID a signal uchovává data.
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 
-// Funkce Firebase Firestore pro práci s kolekcemi a dokumenty.
-// onSnapshot průběžně oznamuje změny v databázi.
+// Funkce Firestore pro práci s kolekcemi a dokumenty.
+// onSnapshot vrací funkci, kterou použijeme k odpojení posluchače.
 import {
   collection,
   deleteDoc,
@@ -18,79 +17,105 @@ import {
 // Společná instance Firestore inicializovaná ve firebase.client.ts.
 import { firestore } from '../firebase.client';
 
-// Datový model záznamu historie naší vědecké kalkulačky.
+// Datový model jednoho záznamu historie kalkulačky.
 import type { CalculationRecord } from '../models/calculation.model';
 
-// Služba z CV07 zajistí anonymní přihlášení a poskytne UID uživatele.
+// Autentizační služba poskytuje UID aktuálně přihlášeného uživatele.
 import { FirebaseAuthService } from './firebase-auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class FirebaseCalculationService {
-  // Autentizační služba určí, do které uživatelské kolekce smíme zapisovat.
+  // Autentizační služba určuje, ke které uživatelské kolekci se připojíme.
   private readonly auth = inject(FirebaseAuthService);
 
-  // Interní signál obsahuje aktuální záznamy načtené z Firestore.
+  // UID vlastníka, pro kterého jsou právě načtené záznamy platné.
+  private readonly owner = signal<string | null>(null);
+
+  // Interní signály uchovávají data, stav prvního načtení a případnou chybu.
   private readonly recordsState = signal<CalculationRecord[]>([]);
-
-  // Signal označuje, zda dorazila první odpověď posluchače nebo chyba.
   private readonly initializedState = signal(false);
-
-  // Signal uchovává případnou chybovou zprávu pro obrazovku Historie.
   private readonly errorState = signal('');
 
-  // Promise zajistí, že se posluchač vytvoří pouze jednou.
-  private connectionPromise: Promise<void> | null = null;
+  // Historie je připravená pouze tehdy, pokud její vlastník odpovídá aktuálnímu UID.
+  // Při přepnutí účtu se tak předchozí historie ihned skryje.
+  readonly initialized = computed(
+    () => this.owner() === this.auth.userId() && this.initializedState(),
+  );
 
-  // Veřejné read-only signály může používat šablona, ale nemůže je měnit.
-  readonly records = this.recordsState.asReadonly();
-  readonly initialized = this.initializedState.asReadonly();
-  readonly errorMessage = this.errorState.asReadonly();
+  // Záznamy zobrazujeme jen po načtení historie pro aktuální účet.
+  readonly records = computed(() => (this.initialized() ? this.recordsState() : []));
 
-  /**
-   * Vrátí kolekci výpočtů aktuálně přihlášeného uživatele.
-   * UID získáme až po dokončení anonymního přihlášení.
-   */
-  private async userCalculations() {
-    const uid = await this.auth.initialize();
+  // Chybovou zprávu zobrazujeme pouze účtu, u kterého chyba vznikla.
+  readonly errorMessage = computed(
+    () => (this.owner() === this.auth.userId() ? this.errorState() : ''),
+  );
 
-    // Každý uživatel má vlastní podkolekci calculations.
+  constructor() {
+    // Efekt sleduje UID přihlášeného uživatele a při jeho změně přepne Firestore posluchač.
+    effect((onCleanup) => {
+      const uid = this.auth.userId();
+
+      // Označíme vlastníka nového stavu a okamžitě vyčistíme předchozí historii.
+      this.owner.set(uid);
+      this.recordsState.set([]);
+      this.initializedState.set(false);
+      this.errorState.set('');
+
+      // Bez přihlášeného uživatele se ke kolekci Firestore nepřipojujeme.
+      if (uid !== null) {
+        const unsubscribe = this.connect(uid);
+
+        // Při odhlášení, změně účtu nebo zničení efektu odpojíme starého posluchače.
+        if (unsubscribe) {
+          onCleanup(unsubscribe);
+        }
+      }
+    });
+  }
+
+  /** Vrátí kolekci výpočtů konkrétního uživatele. */
+  private userCalculations(uid: string) {
+    // UID je součástí cesty, takže každý účet má vlastní podkolekci.
     return collection(firestore, 'users', uid, 'calculations');
   }
 
-  /**
-   * Připojí živého posluchače ke kolekci aktuálního uživatele.
-   * První i všechny další změny aktualizují Angular signal.
-   */
-  private async connect(): Promise<void> {
-    // Před novým připojením odstraníme případnou starou chybovou zprávu.
+  /** Připojí živého posluchače pro zadané UID a vrátí funkci pro jeho odpojení. */
+  private connect(uid: string): (() => void) | undefined {
     this.errorState.set('');
 
     try {
-      // Nejprve získáme odkaz na kolekci konkrétního uživatele.
-      const calculations = await this.userCalculations();
+      // Odkaz na kolekci aktuálního uživatele získáme synchronně.
+      const calculations = this.userCalculations(uid);
 
-      // Výpočty zobrazíme od nejnovějšího po nejstarší.
-      const calculationsQuery = query(
-        calculations,
-        orderBy('createdAt', 'desc'),
-      );
+      // Výpočty seřadíme od nejnovějšího po nejstarší.
+      const calculationsQuery = query(calculations, orderBy('createdAt', 'desc'));
 
-      // Posluchač dostává úvodní stav i každou následnou změnu kolekce.
-      onSnapshot(
+      // onSnapshot vrací funkci unsubscribe, kterou uklidí konstruktor při změně UID.
+      return onSnapshot(
         calculationsQuery,
         (snapshot) => {
+          // Ignorujeme případnou opožděnou událost z předchozího účtu.
+          if (this.auth.userId() !== uid) {
+            return;
+          }
+
           // ID dokumentu použijeme jako jednoznačné ID záznamu v aplikaci.
           const items = snapshot.docs.map((item) => ({
             ...item.data(),
             id: item.id,
           }) as CalculationRecord);
 
-          // Stav historie mění výhradně callback onSnapshot.
+          // Aktualizujeme historii a označíme první načtení za dokončené.
           this.recordsState.set(items);
           this.initializedState.set(true);
           this.errorState.set('');
         },
         (error) => {
+          // Chybu starého účtu po přepnutí ignorujeme.
+          if (this.auth.userId() !== uid) {
+            return;
+          }
+
           // Například permission-denied při pokusu o přístup k cizím datům.
           console.error('Živou historii se nepodařilo načíst:', error);
           this.errorState.set('Živou historii se nepodařilo načíst.');
@@ -98,56 +123,67 @@ export class FirebaseCalculationService {
         },
       );
     } catch (error) {
-      // Zachytíme také chybu při získávání UID nebo vytváření dotazu.
-      console.error('Připojení ke cloudové historii se nezdařilo:', error);
-      this.errorState.set('Připojení k historii se nezdařilo.');
-      this.initializedState.set(true);
-    }
-  }
+      // Zachytíme synchronní chybu při sestavení kolekce nebo dotazu.
+      if (this.auth.userId() === uid) {
+        console.error('Připojení ke cloudové historii se nezdařilo:', error);
+        this.errorState.set('Připojení k historii se nezdařilo.');
+        this.initializedState.set(true);
+      }
 
-  /**
-   * Spustí posluchače pouze při prvním volání.
-   * Další návštěvy stránky Historie použijí stejný Promise.
-   */
-  initialize(): Promise<void> {
-    if (this.connectionPromise === null) {
-      this.connectionPromise = this.connect();
+      // Pokud posluchač nevznikl, není co odpojovat.
+      return undefined;
     }
-
-    return this.connectionPromise;
   }
 
   /** Uloží nový výpočet do dokumentu pojmenovaného jeho ID. */
   async add(record: CalculationRecord): Promise<void> {
+    // UID zachytíme na začátku operace a nepoužijeme anonymní ani odhlášený účet.
+    const uid = this.auth.userId();
+    if (uid === null) {
+      return;
+    }
+
     this.errorState.set('');
 
     try {
-      const calculations = await this.userCalculations();
+      const calculations = this.userCalculations(uid);
 
       // setDoc vytvoří dokument, případně přepíše dokument se stejným ID.
       await setDoc(doc(calculations, record.id), record);
 
       // Seznam neobnovujeme ručně; změnu doručí posluchač onSnapshot.
     } catch (error) {
-      console.error('Záznam se nepodařilo uložit:', error);
-      this.errorState.set('Záznam se nepodařilo uložit.');
+      // Opožděnou chybu předchozího účtu nezobrazujeme novému uživateli.
+      if (this.auth.userId() === uid) {
+        console.error('Záznam se nepodařilo uložit:', error);
+        this.errorState.set('Záznam se nepodařilo uložit.');
+      }
     }
   }
 
   /** Odstraní jeden výpočet podle ID jeho Firestore dokumentu. */
   async remove(id: string): Promise<void> {
+    // UID zachytíme před asynchronní operací, aby se použila správná cesta.
+    const uid = this.auth.userId();
+    if (uid === null) {
+      return;
+    }
+
     this.errorState.set('');
 
     try {
-      const calculations = await this.userCalculations();
+      const calculations = this.userCalculations(uid);
 
-      // Odstraníme pouze dokument v kolekci aktuálně přihlášeného uživatele.
+      // Odstraníme pouze dokument v kolekci aktuálního uživatele.
       await deleteDoc(doc(calculations, id));
 
-      // Aktualizaci seznamu opět automaticky zajistí onSnapshot.
+      // Aktualizaci seznamu automaticky zajistí onSnapshot.
     } catch (error) {
-      console.error('Záznam se nepodařilo odstranit:', error);
-      this.errorState.set('Záznam se nepodařilo odstranit.');
+      // Opožděnou chybu předchozího účtu nezobrazujeme novému uživateli.
+      if (this.auth.userId() === uid) {
+        console.error('Záznam se nepodařilo odstranit:', error);
+        this.errorState.set('Záznam se nepodařilo odstranit.');
+      }
     }
   }
 }

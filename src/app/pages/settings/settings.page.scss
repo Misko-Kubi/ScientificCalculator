@@ -1,11 +1,98 @@
 /* Styly obrazovky nastavení; barvy a okraje respektují aktuální motiv aplikace. */
-/* Seznam přepínačů a voleb nastavení. */
 .settings-list { --ion-item-background: var(--app-panel); }
 .settings-list ion-item { --padding-start: 14px; --inner-padding-end: 12px; }
 .settings-list h2 { color: var(--app-text); font-size: .95rem; }
 .settings-list p { color: var(--app-muted); font-size: .75rem; }
 .settings-list ion-segment { max-width: 145px; }
+
+/* Karta správy účtu a přihlášení k synchronizaci historie. */
+.account-card {
+  margin: 22px 20px;
+  padding: 18px;
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  background: var(--app-panel);
+  color: var(--app-muted);
+}
+
+.account-card h2 {
+  margin: 0 0 12px;
+  color: var(--app-text);
+  font-size: 1.05rem;
+}
+
+.account-card p {
+  color: var(--app-muted);
+  font-size: .85rem;
+  line-height: 1.5;
+}
+
+.account-card ion-input {
+  margin: 12px 0;
+  --background: var(--app-bg);
+  --border-radius: 10px;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --color: var(--app-text);
+}
+
+.account-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--app-text);
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e0a33b;
+}
+
+.account-status.signed-in .status-dot {
+  background: #2eae70;
+}
+
+.account-email {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.account-hint {
+  padding: 10px 12px;
+  border-left: 3px solid var(--app-accent);
+  border-radius: 5px;
+  background: var(--app-bg);
+}
+
+.account-error {
+  color: var(--ion-color-danger, #eb445a) !important;
+}
+
+.account-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0;
+  color: var(--app-muted);
+  font-size: .85rem;
+}
+
 /* Informační karta s názvem a verzí aplikace. */
-.about-card { margin: 24px 20px; padding: 18px; border: 1px solid var(--app-border); border-radius: 16px; background: var(--app-panel); color: var(--app-muted); }
-.about-card h2 { color: var(--app-text); margin-top: 0; }
+.about-card {
+  margin: 24px 20px;
+  padding: 18px;
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  background: var(--app-panel);
+  color: var(--app-muted);
+}
+
+.about-card h2 {
+  margin-top: 0;
+  color: var(--app-text);
+}
+
 .version { font-size: .75rem; }

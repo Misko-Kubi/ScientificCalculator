@@ -1,5 +1,5 @@
-// Component vytváří stránku, OnInit spouští její inicializaci a inject získá služby.
-import { Component, OnInit, inject } from '@angular/core';
+// Component vytváří stránku Historie.
+import { Component, inject } from '@angular/core';
 
 // DatePipe převádí ISO datum uložené u výpočtu na čitelný místní čas.
 import { DatePipe } from '@angular/common';
@@ -16,16 +16,14 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 
-// Cloudová služba načítá a synchronizuje výpočty přes Firestore.
+// Cloudová služba automaticky sleduje historii aktuálního uživatele.
 import { FirebaseCalculationService } from '../../services/firebase-calculation.service';
 
-// Autentizační služba poskytuje UID, které zobrazujeme na stránce.
+// Autentizace poskytuje informaci, zda uživatel pracuje anonymně nebo pod e-mailem.
 import { FirebaseAuthService } from '../../services/firebase-auth.service';
 
 @Component({
   standalone: true,
-
-  // Registrace všech komponent a pipe použitých v HTML šabloně.
   imports: [
     DatePipe,
     IonButton,
@@ -37,21 +35,15 @@ import { FirebaseAuthService } from '../../services/firebase-auth.service';
     IonTitle,
     IonToolbar,
   ],
-
   templateUrl: './history.page.html',
   styleUrl: './history.page.scss',
 })
-export class HistoryPage implements OnInit {
-  // Veřejná vlastnost je přístupná také z HTML šablony.
+export class HistoryPage {
+  // Cloudová historie reaguje automaticky na změnu UID a nové dokumenty.
   readonly calculations = inject(FirebaseCalculationService);
 
-  // Zachováváme zobrazení UID uživatele z předchozího cvičení CV07.
+  // Zobrazíme, zda se historie ukládá pod anonymním nebo e-mailovým účtem.
   readonly auth = inject(FirebaseAuthService);
-
-  /** Při otevření stránky spustíme nebo znovu použijeme cloudový posluchač. */
-  async ngOnInit(): Promise<void> {
-    await this.calculations.initialize();
-  }
 
   /** Předá ID vybraného záznamu cloudové službě k odstranění. */
   async remove(id: string): Promise<void> {

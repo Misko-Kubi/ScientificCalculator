@@ -1,4 +1,4 @@
-<!-- Záhlaví stránky Historie. Hromadné mazání není součástí povinného CV08. -->
+<!-- Záhlaví stránky Historie. -->
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-title>Historie výpočtů</ion-title>
@@ -6,17 +6,21 @@
 </ion-header>
 
 <ion-content>
-  <!-- Chyby načítání nebo ukládání zobrazuje cloudová služba. -->
-  @if (calculations.errorMessage()) {
-    <p class="state-message error-message">
-      {{ calculations.errorMessage() }}
+  <!-- Identita účtu vysvětluje, pod kterým profilem se historie ukládá. -->
+  @if (auth.user(); as user) {
+    <p class="state-message">
+      @if (user.isAnonymous) {
+        Anonymní režim – hostovský účet
+      } @else {
+        Účet: {{ user.email || user.displayName || user.uid }}
+      }
     </p>
   }
 
-  <!-- UID zůstává stejné jako v předchozím cvičení CV07. -->
-  @if (auth.userId(); as uid) {
-    <p class="state-message">
-      Anonymní uživatel: {{ uid }}
+  <!-- Chyby načítání nebo ukládání zobrazuje cloudová služba. -->
+  @if (calculations.errorMessage()) {
+    <p class="state-message error-message" role="alert">
+      {{ calculations.errorMessage() }}
     </p>
   }
 
@@ -46,7 +50,7 @@
 
           <div class="history-result">{{ record.result }}</div>
 
-          <!-- Odstranění smaže odpovídající dokument v uživatelově kolekci. -->
+          <!-- Odstranění smaže dokument v kolekci aktuálního uživatele. -->
           <ion-button
             slot="end"
             fill="clear"
