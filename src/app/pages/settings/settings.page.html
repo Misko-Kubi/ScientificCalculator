@@ -1,0 +1,28 @@
+<!-- Záhlaví obrazovky nastavení. -->
+<ion-header class="ion-no-border"><ion-toolbar><ion-title>Nastavení</ion-title></ion-toolbar></ion-header>
+<ion-content>
+  <!-- Jednotlivé položky mění nastavení sdílené napříč aplikací. -->
+  <ion-list inset="true" class="settings-list">
+    <ion-item>
+      <ion-label><h2>Úhlová jednotka</h2><p>Jednotka pro goniometrické funkce</p></ion-label>
+      <ion-segment [value]="settings.angleMode()" (ionChange)="changeAngle($event)">
+        <ion-segment-button value="DEG"><ion-label>DEG</ion-label></ion-segment-button>
+        <ion-segment-button value="RAD"><ion-label>RAD</ion-label></ion-segment-button>
+      </ion-segment>
+    </ion-item>
+    <ion-item>
+      <ion-label><h2>Haptická odezva</h2><p>Jemná vibrace při stisku tlačítka</p></ion-label>
+      <ion-toggle slot="end" [checked]="settings.hapticsEnabled()" (ionChange)="changeHaptics($event)" />
+    </ion-item>
+    <ion-item>
+      <ion-label><h2>Tmavý vzhled</h2><p>Vzhled uživatelského rozhraní</p></ion-label>
+      <ion-toggle slot="end" [checked]="settings.darkTheme()" (ionChange)="changeTheme($event)" />
+    </ion-item>
+  </ion-list>
+  <!-- Krátké informace o aplikaci a použité technologické platformě. -->
+  <section class="about-card">
+    <h2>Vědecká kalkulačka</h2>
+    <p>Studentský projekt pro předmět Programování mobilních aplikací.</p>
+    <p class="version">Verze 0.1.0 · Ionic / Angular / Capacitor</p>
+  </section>
+</ion-content>

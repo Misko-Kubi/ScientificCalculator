@@ -1,0 +1,5 @@
+{
+  "name": "scientific-calculator",
+  "type": "angular-standalone",
+  "integrations": {"capacitor": {}}
+}

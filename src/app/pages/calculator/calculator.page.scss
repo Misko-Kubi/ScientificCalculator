@@ -1,0 +1,152 @@
+/* Pozadí a rozměry hlavního obsahu kalkulačky. */
+.calculator-content {
+  --background: #10131b;
+}
+
+.calculator-shell {
+  width: min(100% - 24px, 480px);
+  margin: 0 auto;
+  padding: 18px 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Displej */
+/* Displej s výrazem, výsledkem a informací o úhlové jednotce. */
+.display {
+  min-height: 135px;
+  padding: 16px 20px;
+  border: 1px solid #30394b;
+  border-radius: 16px;
+  background: #191f2c;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: right;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.expression {
+  min-height: 24px;
+  color: #a4adbd;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.result {
+  color: #f5f7fc;
+  font-size: clamp(32px, 8vw, 46px);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.angle-hint {
+  color: #929bad;
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.error-message {
+  color: #ff858e;
+  font-size: 12px;
+}
+
+/* Vědecké funkce */
+/* Vědecké funkce jsou v samostatné mřížce nad základní klávesnicí. */
+.scientific-keypad {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* Základní klávesnice */
+/* Čtyřsloupcová numerická klávesnice podle běžných kalkulaček. */
+.main-keypad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(48px, 58px));
+  gap: 7px;
+}
+
+/* Společný vzhled tlačítek */
+/* Společný vzhled a chování všech tlačítek. */
+.key {
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid #303b4e;
+  border-radius: 11px;
+  background: #232d3d;
+  color: #f1f4fb;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.08s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.key:active {
+  background: #3a4960;
+  transform: scale(0.97);
+}
+
+.scientific-keypad .key {
+  min-height: 43px;
+  font-size: 13px;
+  color: #a9c5ff;
+}
+
+/* Operátory mají odlišné pozadí, aby byly snadno rozpoznatelné. */
+.key.operator {
+  background: #293950;
+  color: #a9c5ff;
+}
+
+.key.utility {
+  background: #402833;
+  color: #ff929c;
+}
+
+/* Tlačítko rovná se je hlavní akční prvek, proto má výraznější barvu. */
+.key.equals {
+  background: #8db6ff;
+  color: #101827;
+  border-color: #8db6ff;
+  font-size: 21px;
+}
+
+.key.zero {
+  grid-column: span 2;
+}
+
+.footnote {
+  margin: 2px 0 0;
+  text-align: center;
+  color: #8b95a6;
+  font-size: 11px;
+}
+
+/* Menší displeje */
+/* Úpravy rozestupů a velikostí pro velmi úzké displeje. */
+@media (max-width: 360px) {
+  .calculator-shell {
+    width: calc(100% - 16px);
+    padding-top: 10px;
+  }
+
+  .main-keypad {
+    grid-template-rows: repeat(5, minmax(44px, 52px));
+    gap: 5px;
+  }
+
+  .scientific-keypad {
+    gap: 4px;
+  }
+
+  .scientific-keypad .key {
+    font-size: 11px;
+  }
+}

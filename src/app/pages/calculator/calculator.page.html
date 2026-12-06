@@ -1,0 +1,94 @@
+<!-- Horní lišta: název aplikace a rychlé přepnutí DEG/RAD. -->
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Vědecká kalkulačka</ion-title>
+    <ion-button
+      slot="end"
+      fill="clear"
+      size="small"
+      (click)="settings.setAngleMode(settings.angleMode() === 'DEG' ? 'RAD' : 'DEG')">
+      {{ settings.angleMode() }}
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="calculator-content">
+  <main class="calculator-shell">
+
+    <!-- Displej -->
+    <!-- Displej odděluje zadávaný výraz od vypočteného výsledku. -->
+    <section class="display" aria-live="polite">
+      <div class="expression">
+        {{ expression() || 'Zadejte výraz' }}
+      </div>
+
+      <div class="result">{{ result() }}</div>
+
+      @if (error()) {
+        <div class="error-message">{{ error() }}</div>
+      }
+
+      <div class="angle-hint">
+        Úhlová jednotka: {{ settings.angleMode() }}
+      </div>
+    </section>
+
+    <!-- Vědecké funkce -->
+    <!-- Vědecká část klávesnice: tlačítka vkládají názvy funkcí nebo konstanty. -->
+    <section class="scientific-keypad" aria-label="Vědecké funkce">
+      <button class="key function" (click)="press('sin(')">sin</button>
+      <button class="key function" (click)="press('cos(')">cos</button>
+      <button class="key function" (click)="press('tan(')">tan</button>
+      <button class="key function" (click)="press('asin(')">sin⁻¹</button>
+      <button class="key function" (click)="press('acos(')">cos⁻¹</button>
+
+      <button class="key function" (click)="press('atan(')">tan⁻¹</button>
+      <button class="key function" (click)="press('sqrt(')">√</button>
+      <button class="key function" (click)="press('^')">xʸ</button>
+      <button class="key function" (click)="press('log(')">log</button>
+      <button class="key function" (click)="press('ln(')">ln</button>
+
+      <button class="key function" (click)="press('π')">π</button>
+      <button class="key function" (click)="press('e')">e</button>
+      <button class="key function" (click)="press('(')">(</button>
+      <button class="key function" (click)="press(')')">)</button>
+      <button class="key function" (click)="press('!')">n!</button>
+    </section>
+
+    <!-- Základní klávesnice -->
+    <!-- Základní část klávesnice: číslice, mazání a aritmetické operátory. -->
+    <section class="main-keypad" aria-label="Základní klávesnice">
+
+      <button class="key utility" (click)="press('AC')">C</button>
+      <button class="key utility" (click)="press('⌫')">⌫</button>
+      <button class="key operator" (click)="press('%')">mod</button>
+      <button class="key operator" (click)="press('/')">÷</button>
+
+      <button class="key" (click)="press('7')">7</button>
+      <button class="key" (click)="press('8')">8</button>
+      <button class="key" (click)="press('9')">9</button>
+      <button class="key operator" (click)="press('*')">×</button>
+
+      <button class="key" (click)="press('4')">4</button>
+      <button class="key" (click)="press('5')">5</button>
+      <button class="key" (click)="press('6')">6</button>
+      <button class="key operator" (click)="press('-')">−</button>
+
+      <button class="key" (click)="press('1')">1</button>
+      <button class="key" (click)="press('2')">2</button>
+      <button class="key" (click)="press('3')">3</button>
+      <button class="key operator" (click)="press('+')">+</button>
+
+      <button class="key zero" (click)="press('0')">0</button>
+      <button class="key" (click)="press('.')">.</button>
+      <button class="key equals" (click)="press('=')">=</button>
+
+    </section>
+
+    <!-- Informace o lokálním ukládání provedených výpočtů. -->
+    <p class="footnote">
+      Výpočty se ukládají do historie v tomto zařízení.
+    </p>
+
+  </main>
+</ion-content>

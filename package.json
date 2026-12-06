@@ -1,0 +1,45 @@
+{
+  "name": "scientific-calculator-utb",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vedecka kalkulacka – zaverecny projekt AP5PM",
+  "scripts": {
+    "start": "ng serve scientific-calculator",
+    "build": "ng build scientific-calculator",
+    "build:ionic": "ionic build --project scientific-calculator",
+    "lint": "ng lint",
+    "android:sync": "npm run build:ionic && cap sync android",
+    "android:open": "cap open android",
+    "test": "ng test"
+  },
+  "dependencies": {
+    "@angular/animations": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/compiler": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@angular/router": "^22.0.0",
+    "@capacitor/android": "^8.5.0",
+    "@capacitor/core": "^8.5.0",
+    "@capacitor/haptics": "^8.0.0",
+    "@capacitor/preferences": "^8.0.0",
+    "@ionic/angular": "^9.0.0",
+    "firebase": "^12.19.0",
+    "ionicons": "^8.0.0",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.8.1",
+    "zone.js": "^0.15.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.0.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "^22.0.0",
+    "@capacitor/cli": "^8.5.0",
+    "@ionic/cli": "^7.2.0",
+    "typescript": "~6.0.0"
+  },
+  "overrides": {
+    "@firebase/app": "0.16.7"
+  }
+}

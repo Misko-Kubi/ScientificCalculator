@@ -1,0 +1,60 @@
+/* Základní styly Ionicu: reset, struktura komponent a pomocné utility. */
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
+
+/* Barevné tokeny tmavého motivu; komponenty používají proměnné místo pevných barev. */
+:root {
+  --app-bg: #10131c;
+  --app-panel: #191e2b;
+  --app-key: #202737;
+  --app-function: #202a3b;
+  --app-operator: #25334a;
+  --app-text: #f3f5fb;
+  --app-muted: #929caf;
+  --app-border: rgba(160, 177, 205, .13);
+  --app-accent: #8db7ff;
+  --ion-background-color: var(--app-bg);
+  --ion-text-color: var(--app-text);
+  --ion-toolbar-background: var(--app-bg);
+  --ion-toolbar-color: var(--app-text);
+  --ion-tab-bar-background: #151a25;
+  --ion-tab-bar-color: #7e899e;
+  --ion-tab-bar-color-selected: var(--app-accent);
+  color-scheme: dark;
+}
+/* Přepsání stejných tokenů pro světlý motiv. Třídu nastavuje CalculatorSettingsService. */
+:root.light-theme {
+  --app-bg: #f3f5fa;
+  --app-panel: #ffffff;
+  --app-key: #ffffff;
+  --app-function: #e8eef9;
+  --app-operator: #dce8fb;
+  --app-text: #1b2433;
+  --app-muted: #6d788a;
+  --app-border: rgba(30, 48, 75, .12);
+  --app-accent: #2867c7;
+  --ion-background-color: var(--app-bg);
+  --ion-text-color: var(--app-text);
+  --ion-toolbar-background: var(--app-bg);
+  --ion-toolbar-color: var(--app-text);
+  --ion-tab-bar-background: #ffffff;
+  color-scheme: light;
+}
+/* Globální vzhled dokumentu a společné styly navigačních komponent Ionicu. */
+html, body { background: var(--app-bg); }
+ion-content { --background: var(--app-bg); }
+ion-toolbar { --border-color: transparent; }
+ion-tab-bar { border-top: 1px solid var(--app-border); padding-top: 5px; padding-bottom: max(5px, env(safe-area-inset-bottom)); }
+ion-tab-button { font-size: .7rem; }
+/* Oprava hit-testing problému: outlet nesmí zakrýt obsah stránky při fyzickém klikání. */
+/* Samotné stránky uvnitř outletu zůstávají interaktivní díky následujícímu pravidlu. */
+ion-router-outlet { pointer-events: none; }
+ion-router-outlet > .ion-page { pointer-events: auto; }
+* { -webkit-tap-highlight-color: transparent; }

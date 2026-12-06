@@ -1,0 +1,15 @@
+node_modules/
+dist/
+www/
+android/.gradle/
+android/build/
+android/app/build/
+.idea/
+.vscode/
+.DS_Store
+*.log
+.env
+
+.angular/
+
+.angular/
