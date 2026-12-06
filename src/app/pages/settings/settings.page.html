@@ -54,12 +54,10 @@
           <strong>Anonymní režim</strong>
         </div>
         <p>
-          Kalkulačku můžeš používat bez registrace. Tvoje výpočty se ukládají do cloudové historie
-          tohoto anonymního účtu.
+          Kalkulačku můžeš používat bez registrace. Tvoje výpočty se ukládají do anonymního účtu.
         </p>
         <p class="account-hint">
-          Vytvořením účtu se anonymní účet propojí s e-mailem a heslem. UID zůstane stejné,
-          takže nepřijdeš o dosavadní historii.
+          Vytvořením účtu se anonymní účet propojí s e-mailem.
         </p>
 
         <form #authForm="ngForm" (ngSubmit)="submitAuth(authForm)">
@@ -89,8 +87,7 @@
 
           @if (!registering) {
             <p class="account-hint">
-              Přihlášení do existujícího účtu přepne historii na tento účet. Současná anonymní
-              historie se automaticky nepřipojí; pro její zachování použij vytvoření účtu.
+              Přihlášení do existujícího účtu vám zobrazí historii tohoto účetu. 
             </p>
           }
 
@@ -150,6 +147,6 @@
   <section class="about-card">
     <h2>Vědecká kalkulačka</h2>
     <p>Studentský projekt pro předmět Programování mobilních aplikací.</p>
-    <p class="version">Verze 0.1.0 · Ionic / Angular / Capacitor</p>
+    <p class="version">Verze 1.0.1 · Ionic / Angular / Capacitor</p>
   </section>
 </ion-content>

@@ -116,7 +116,7 @@ export class FirebaseCalculationService {
             return;
           }
 
-          // Například permission-denied při pokusu o přístup k cizím datům.
+          // Zobrazíme chybu pouze aktuálnímu účtu a označíme první načtení za dokončené.
           console.error('Živou historii se nepodařilo načíst:', error);
           this.errorState.set('Živou historii se nepodařilo načíst.');
           this.initializedState.set(true);

@@ -10,7 +10,7 @@
   @if (auth.user(); as user) {
     <p class="state-message">
       @if (user.isAnonymous) {
-        Anonymní režim – hostovský účet
+      Anonymní režim
       } @else {
         Účet: {{ user.email || user.displayName || user.uid }}
       }
@@ -62,6 +62,6 @@
         </ion-item>
       }
     </ion-list>
-    <p class="history-footer">Historie se synchronizuje přes Firebase Firestore.</p>
+    <p class="history-footer">Historie se synchronizuje přes Firebase.</p>
   }
 </ion-content>

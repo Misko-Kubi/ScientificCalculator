@@ -52,10 +52,8 @@ export class FirebaseAuthService {
     inject(DestroyRef).onDestroy(unsubscribe);
   }
 
-  /**
-   * Zpracuje změnu relace. Pokud Firebase nevrátí žádného uživatele,
-   * automaticky vytvoří anonymní účet, aby kalkulačka fungovala i bez registrace.
-   */
+  // Zpracuje obnovení relace, registraci, přihlášení i odhlášení.
+  // Pokud není přihlášen žádný uživatel, vytvoří anonymní účet.
   private async handleAuthState(user: User | null): Promise<void> {
     if (user !== null) {
       this.userState.set(user);
