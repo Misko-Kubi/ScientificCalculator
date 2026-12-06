@@ -1,13 +1,11 @@
-// Import základních nástrojů Angularu.
-// signal použijeme pro uchování případné chybové zprávy.
-import { Component, OnInit, inject, signal } from '@angular/core';
+// Component vytváří stránku, OnInit spouští její inicializaci a inject získá služby.
+import { Component, OnInit, inject } from '@angular/core';
 
-// Import DatePipe pro zobrazování data výpočtu.
+// DatePipe převádí ISO datum uložené u výpočtu na čitelný místní čas.
 import { DatePipe } from '@angular/common';
 
-// Import používaných Ionic komponent.
+// Ionic komponenty použité v šabloně Historie.
 import {
-  AlertController,
   IonButton,
   IonContent,
   IonHeader,
@@ -18,16 +16,16 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 
-// Import služby pro práci s lokální historií výpočtů.
-import { CalculationHistoryService } from '../../services/calculation-history.service';
+// Cloudová služba načítá a synchronizuje výpočty přes Firestore.
+import { FirebaseCalculationService } from '../../services/firebase-calculation.service';
 
-// Import naší nové Firebase autentizační služby.
+// Autentizační služba poskytuje UID, které zobrazujeme na stránce.
 import { FirebaseAuthService } from '../../services/firebase-auth.service';
 
 @Component({
   standalone: true,
 
-  // Registrace komponent používaných v HTML šabloně.
+  // Registrace všech komponent a pipe použitých v HTML šabloně.
   imports: [
     DatePipe,
     IonButton,
@@ -44,67 +42,19 @@ import { FirebaseAuthService } from '../../services/firebase-auth.service';
   styleUrl: './history.page.scss',
 })
 export class HistoryPage implements OnInit {
+  // Veřejná vlastnost je přístupná také z HTML šablony.
+  readonly calculations = inject(FirebaseCalculationService);
 
-  // Existující služba pro lokální ukládání historie.
-  // Tuto službu ponecháváme beze změny.
-  readonly history = inject(CalculationHistoryService);
-
-  // Nová služba pro Firebase autentizaci.
+  // Zachováváme zobrazení UID uživatele z předchozího cvičení CV07.
   readonly auth = inject(FirebaseAuthService);
 
-  // Kontroler pro zobrazování potvrzovacích dialogů.
-  private readonly alertController = inject(AlertController);
-
-  // Signal uchovávající případnou chybovou zprávu.
-  readonly authError = signal('');
-
-  // Inicializace obrazovky Historie.
+  /** Při otevření stránky spustíme nebo znovu použijeme cloudový posluchač. */
   async ngOnInit(): Promise<void> {
-
-    // Nejprve načteme původní lokální historii výpočtů.
-    await this.history.initialize();
-
-    try {
-
-      // Následně inicializujeme Firebase přihlášení.
-      await this.auth.initialize();
-
-    } catch (error) {
-
-      // Vypíšeme chybu do konzole pro případné ladění.
-      console.error('Firebase přihlášení se nezdařilo:', error);
-
-      // Nastavíme zprávu, která se zobrazí uživateli.
-      this.authError.set(
-        'Přihlášení se nezdařilo. Zkontrolujte konfiguraci Firebase.',
-      );
-    }
+    await this.calculations.initialize();
   }
 
-  // Zobrazení potvrzovacího dialogu před vymazáním historie.
-  async confirmClear(): Promise<void> {
-
-    const alert = await this.alertController.create({
-      header: 'Smazat historii?',
-      message: 'Tuto akci nelze vrátit zpět.',
-
-      buttons: [
-        {
-          text: 'Zrušit',
-          role: 'cancel',
-        },
-        {
-          text: 'Smazat',
-          role: 'destructive',
-
-          // Po potvrzení odstraníme lokální historii.
-          handler: () => {
-            void this.history.clear();
-          },
-        },
-      ],
-    });
-
-    await alert.present();
+  /** Předá ID vybraného záznamu cloudové službě k odstranění. */
+  async remove(id: string): Promise<void> {
+    await this.calculations.remove(id);
   }
 }

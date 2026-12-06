@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Každý uživatel smí číst a upravovat pouze vlastní výpočty.
+    match /users/{userId}/calculations/{calculationId} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == userId;
+    }
+  }
+}

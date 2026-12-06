@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { IonButton, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { ExpressionEvaluatorService } from '../../services/expression-evaluator.service';
-import { CalculationHistoryService } from '../../services/calculation-history.service';
+import { FirebaseCalculationService } from '../../services/firebase-calculation.service';
 import { CalculatorSettingsService } from '../../services/calculator-settings.service';
 
 /**
@@ -19,7 +19,7 @@ import { CalculatorSettingsService } from '../../services/calculator-settings.se
 export class CalculatorPage implements OnInit {
   // Služby jsou sdílené s ostatními obrazovkami aplikace.
   private readonly evaluator = inject(ExpressionEvaluatorService);
-  private readonly history = inject(CalculationHistoryService);
+  private readonly calculations = inject(FirebaseCalculationService);
   readonly settings = inject(CalculatorSettingsService);
   // Reaktivní stav displeje: právě zadávaný výraz, výsledek a chybová zpráva.
   readonly expression = signal('');
@@ -28,9 +28,9 @@ export class CalculatorPage implements OnInit {
   // Po výpočtu první nová číslice začne nový výraz místo připojení k výsledku.
   private justCalculated = false;
 
-  /** Před prvním použitím načte nastavení a historii z lokálního úložiště. */
+  /** Před prvním použitím načte nastavení kalkulačky. */
   async ngOnInit(): Promise<void> {
-    await Promise.all([this.settings.initialize(), this.history.initialize()]);
+    await this.settings.initialize();
   }
 
   /**
@@ -89,7 +89,7 @@ export class CalculatorPage implements OnInit {
     try {
       const numeric = this.evaluator.evaluate(this.expression(), this.settings.angleMode());
       const formatted = this.formatResult(numeric);
-      await this.history.add({
+      await this.calculations.add({
         id: crypto.randomUUID(),
         expression: this.expression(),
         result: formatted,

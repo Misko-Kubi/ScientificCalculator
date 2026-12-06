@@ -1,55 +1,63 @@
-<!-- Záhlaví historie; tlačítko pro smazání se ukáže jen při neprázdném seznamu. -->
+<!-- Záhlaví stránky Historie. Hromadné mazání není součástí povinného CV08. -->
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-title>Historie výpočtů</ion-title>
-    @if (history.records().length > 0) {
-      <ion-button slot="end" fill="clear" color="danger" (click)="confirmClear()">Vymazat</ion-button>
-    }
   </ion-toolbar>
 </ion-header>
+
 <ion-content>
-  <!-- Zobrazení stavu Firebase autentizace. -->
-@if (authError()) {
+  <!-- Chyby načítání nebo ukládání zobrazuje cloudová služba. -->
+  @if (calculations.errorMessage()) {
+    <p class="state-message error-message">
+      {{ calculations.errorMessage() }}
+    </p>
+  }
 
-  <!-- Pokud přihlášení selhalo, zobrazíme chybovou zprávu. -->
-  <p class="state-message">
-    {{ authError() }}
-  </p>
+  <!-- UID zůstává stejné jako v předchozím cvičení CV07. -->
+  @if (auth.userId(); as uid) {
+    <p class="state-message">
+      Anonymní uživatel: {{ uid }}
+    </p>
+  }
 
-} @else if (auth.userId(); as uid) {
-
-  <!-- Pokud je uživatel přihlášený, zobrazíme jeho UID. -->
-  <p class="state-message">
-    Anonymní uživatel: {{ uid }}
-  </p>
-
-} @else {
-
-  <!-- Pokud ještě přihlášení nebylo dokončeno. -->
-  <p class="state-message">
-    Přihlašuji…
-  </p>
-
-}
-  <!-- Rozlišujeme načítání, prázdnou historii a seznam uložených záznamů. -->
-  @if (!history.ready()) {
-    <div class="empty-state">Načítám historii…</div>
-  } @else if (history.records().length === 0) {
-    <div class="empty-state"><div class="empty-icon">∑</div><h2>Zatím žádné výpočty</h2><p>Provedené výpočty se zobrazí zde.</p></div>
+  <!-- Rozlišujeme čekání na první odpověď, chybu a prázdnou historii. -->
+  @if (!calculations.initialized()) {
+    <div class="empty-state">Načítám cloudovou historii…</div>
+  } @else if (calculations.errorMessage()) {
+    <div class="empty-state">
+      <h2>Historii se nepodařilo načíst</h2>
+      <p>Zkontrolujte připojení a bezpečnostní pravidla Firestore.</p>
+    </div>
+  } @else if (calculations.records().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">∑</div>
+      <h2>Zatím žádné výpočty</h2>
+      <p>Provedené výpočty se zobrazí zde.</p>
+    </div>
   } @else {
-    <!-- Každý záznam zobrazuje původní výraz, čas a výsledek. -->
+    <!-- Seznam reaguje na změny Firestore bez ručního obnovování stránky. -->
     <ion-list lines="none" class="history-list">
-      @for (record of history.records(); track record.id) {
+      @for (record of calculations.records(); track record.id) {
         <ion-item class="history-item">
           <ion-label>
             <h2>{{ record.expression }}</h2>
             <p>{{ record.createdAt | date:'d. M. yyyy, HH:mm' }}</p>
           </ion-label>
+
           <div class="history-result">{{ record.result }}</div>
-          <ion-button slot="end" fill="clear" color="danger" aria-label="Odstranit záznam" (click)="history.remove(record.id)">×</ion-button>
+
+          <!-- Odstranění smaže odpovídající dokument v uživatelově kolekci. -->
+          <ion-button
+            slot="end"
+            fill="clear"
+            color="danger"
+            aria-label="Odstranit záznam"
+            (click)="remove(record.id)">
+            ×
+          </ion-button>
         </ion-item>
       }
     </ion-list>
-    <p class="history-footer">Zobrazeno maximálně 100 posledních výpočtů.</p>
+    <p class="history-footer">Historie se synchronizuje přes Firebase Firestore.</p>
   }
 </ion-content>
